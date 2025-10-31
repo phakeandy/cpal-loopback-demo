@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 fn main() -> Result<()> {
     println!("开始 WASAPI Loopback 录制演示...");
@@ -31,18 +31,10 @@ fn main() -> Result<()> {
     let recorded_data = Arc::new(Mutex::new(Vec::new()));
     let recorded_data_clone = Arc::clone(&recorded_data);
 
-    // 录制开始时间
-    let start_time = Instant::now();
-
     // 构建输入流
     let stream = device.build_input_stream(
         &config.into(),
         move |data: &[f32], _: &cpal::InputCallbackInfo| {
-            // 检查是否已经录制了 5 秒
-            if start_time.elapsed() >= Duration::from_secs(5) {
-                return;
-            }
-
             // 将数据添加到录制向量中
             let mut recorded = recorded_data_clone.lock().unwrap();
             recorded.extend_from_slice(data);
