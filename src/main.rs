@@ -9,17 +9,17 @@ fn main() -> Result<()> {
     // 初始化默认 host
     let host = cpal::default_host();
 
-    // 获取默认输入设备（用于 loopback）
+    // 获取默认输出设备（用于 WASAPI Loopback 捕获）
     let device = host
-        .default_input_device()
-        .context("没有找到默认输入设备")?;
+        .default_output_device()
+        .context("没有找到默认输出设备")?;
 
     println!("使用设备: {}", device.name()?);
 
-    // 获取支持的输入配置
+    // 获取支持的输出配置，并将其用于输入流配置
     let config = device
-        .default_input_config()
-        .context("无法获取默认输入配置")?;
+        .default_output_config()
+        .context("无法获取默认输出配置")?;
 
     println!("配置: {:?}", config);
 
